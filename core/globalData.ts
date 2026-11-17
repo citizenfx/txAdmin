@@ -115,7 +115,8 @@ const nativeVars = getNativeVars(ignoreDeprecatedConfigs);
 //8495 = changed prometheus::Histogram::BucketBoundaries
 //9423 = feat(server): add more infos to playerDropped event
 //9655 = Fixed ScanResourceRoot + latent events
-const minFxsVersion = 5894;
+//25770 = node 22 "golden version"
+const minFxsVersion = 25770;
 const fxsVerParsed = parseFxserverVersion(nativeVars.fxsVersion);
 const fxsVersion = fxsVerParsed.valid ? fxsVerParsed.build : 99999;
 if (!fxsVerParsed.valid) {

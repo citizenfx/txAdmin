@@ -10,6 +10,13 @@ try {
     process.exit(999);
 }
 
+//Check Node.js version
+if (parseInt(process.versions.node) < 22) {
+    console.log(`txAdmin requires Node.js v22+, but this FXServer is running Node.js v${process.versions.node}.`);
+    console.log('Please update your FXServer artifact to a newer version.');
+    process.exit(999);
+}
+
 //Checking monitor mode and starting
 try {
     if (GetConvar('monitorMode', 'false') == 'true') {

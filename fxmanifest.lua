@@ -12,7 +12,8 @@ fx_version 'cerulean'
 game 'common'
 -- nui_callback_strict_mode 'true' --FIXME: menu iframe doesn't work
 -- lua54 'yes' --TODO: check if it works
--- node_version '22'
+-- NOTE: required for builds that ship both node16 (default) and node22, the version is checked in entrypoint.js
+node_version '22'
 
 -- NOTE: All server_scripts will be executed both on monitor and server mode 
 -- NOTE: Due to global package constraints, js scripts will be loaded from entrypoint.js
