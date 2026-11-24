@@ -1,0 +1,15 @@
+{
+  // Options shared by the shared/server/client groups, each group sets its own "types".
+  // ES2020 is the baseline because shared code also runs in the game client.
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "moduleDetection": "force",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  }
+}

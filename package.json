@@ -8,6 +8,7 @@
     "core",
     "nui",
     "panel",
+    "resource_ts",
     "shared"
   ],
   "scripts": {

@@ -1,0 +1,8 @@
+{
+  // Code that runs on both the client and the server: no node, and only the natives in natives.d.ts
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["**/*.ts"]
+}

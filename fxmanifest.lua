@@ -23,7 +23,7 @@ shared_scripts {
 }
 
 server_scripts {
-    'entrypoint.js',
+    'entrypoint.js', --must run before sv_main.lua
     'resource/sv_main.lua', --must run first
     'resource/sv_admins.lua',
     'resource/sv_logger.lua',
@@ -43,6 +43,7 @@ server_scripts {
 }
 
 client_scripts {
+    -- 'resource/client.js', --not needed yet
     'resource/cl_main.lua',
     'resource/cl_logger.lua',
     'resource/cl_playerlist.lua',
