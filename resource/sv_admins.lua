@@ -19,6 +19,10 @@ end
 local failedAuths = {}
 local attemptCooldown = 15000
 
+exports('_internal_playerByNetId_isAdmin', function(src)
+    return not not TX_ADMINS[tostring(src)]
+end)
+
 
 -- Handle auth failures
 local function handleAuthFail(src, reason)

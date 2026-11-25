@@ -19,11 +19,17 @@ const serverState = require('./serverState') as typeof import('./serverState');
 const printError = (message: string) => console.log(`^5[txAdmin]^1 ${message}^0`);
 
 
-// FIXME:NEXT:UPDATE: confirm Enhanced FXServer also runs entrypoint.js before sv_main.lua
 const loadServerModules = () => {
-    console.log('Hello world, from node');
-    console.log(JSON.stringify(serverState));
-    //TODO: Implement
+    // console.log(JSON.stringify(serverState));
+    if (!serverState.MENU_ENABLED) return;
+
+    if (serverState.LUACOMHOST === 'invalid' || serverState.LUACOMTOKEN === 'invalid') {
+        return printError('API Host or Pipe Token ConVars not found. Do not start this resource if not using txAdmin.');
+    }
+    if (serverState.LUACOMTOKEN === 'removed') {
+        return printError(`Please do not restart the ${serverState.RESOURCE_NAME} resource.`);
+    }
+    require('./webpipe');
 };
 
 loadServerModules();

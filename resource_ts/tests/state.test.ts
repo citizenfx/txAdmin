@@ -71,6 +71,7 @@ const runServer = (code: string, convars: Record<string, string>, natives?: Reco
                 ...convarNatives(convars),
                 GetGameName: () => 'fxserver',
                 GetCurrentResourceName: () => 'monitor',
+                onNet: () => { },
             }),
         });
     } catch (error) {
@@ -126,7 +127,7 @@ suite('server entry', () => {
     it('loads in server mode', () => {
         const { logs, exitCode } = runServer(serverIndexBundle, serverConvars);
         expect(exitCode).toBeUndefined();
-        expect(logs[0]).toBe('Hello world, from node');
+        expect(logs).toEqual([]);
     });
 
     it.each([
@@ -188,7 +189,6 @@ suite('client state', () => {
 suite('client entry', () => {
     it('loads without node globals', () => {
         const { logs } = runClient(clientIndexBundle, 'fivem', true);
-        expect(logs).toHaveLength(1);
-        expect(logs[0]).toContain('"IS_FIVEM_GEN9":true');
+        expect(logs).toEqual([]);
     });
 });
