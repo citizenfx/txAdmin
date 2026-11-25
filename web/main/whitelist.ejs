@@ -299,7 +299,7 @@
             newNode.querySelector('td:nth-child(3)').title = req.discordTag;
             newNode.querySelector('td:nth-child(3) div img').src = req.discordAvatar
                 ? req.discordAvatar
-                : 'img/default_avatar.png';
+                : '<%= resourcePath %>img/default_avatar.png';
             newNode.querySelector('td:nth-child(3) span').textContent = req.discordTag
                 ? req.discordTag
                 : 'not available';
@@ -486,7 +486,7 @@
             newNode.innerHTML = approvedElements.entryTemplate.innerHTML;
             newNode.querySelector('td:nth-child(1) div img').src = approval.playerAvatar
                 ? approval.playerAvatar
-                : 'img/default_avatar.png';
+                : '<%= resourcePath %>img/default_avatar.png';
             newNode.querySelector('td:nth-child(1) span').textContent = approval.playerName;
             newNode.querySelector('td:nth-child(1) span').title = `${approval.playerName}\n${approval.identifier}`;
             newNode.querySelector('td:nth-child(2)').textContent = approval.approvedBy;

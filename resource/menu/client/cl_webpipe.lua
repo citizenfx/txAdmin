@@ -11,13 +11,6 @@ local pipeReturnCallbacks = {}
 local pipeCallbackCounter = 1
 local menuCloseGracePeriod = 750
 
----@class StaticCacheEntry
----@field body string
----@field headers string
-
----@class StaticCacheData : table<string, StaticCacheEntry>
-local staticCacheData = {}
-
 -- catching all NUI requests for https://monitor/WebPipe/
 RegisterRawNuiCallback('WebPipe', function(req, cb)
     local path = req.path
@@ -49,20 +42,8 @@ RegisterRawNuiCallback('WebPipe', function(req, cb)
         })
     end
 
-    -- Check if the request is cached
-    if staticCacheData[path] ~= nil then
-        debugPrint(("^3WebPipe[^1%d^3]^0 ^2answered from cache!"):format(pipeCallbackCounter))
-        local cacheEntry = staticCacheData[path]
-        cb({
-            status = 200,
-            body = cacheEntry.body,
-            headers = cacheEntry.headers,
-        })
-        return
-    end
-
     local id = pipeCallbackCounter
-    pipeReturnCallbacks[id] = { cb = cb, path = path }
+    pipeReturnCallbacks[id] = { cb = cb }
     pipeCallbackCounter = pipeCallbackCounter + 1
     if pipeCallbackCounter > 2048 then
         pipeCallbackCounter = 1
@@ -76,19 +57,6 @@ end)
 RegisterNetEvent('txcl:webpipe:resp', function(callbackId, statusCode, body, headers)
     local ret = pipeReturnCallbacks[callbackId]
     if not ret then return end
-
-    local sub = string.sub
-    if
-        sub(ret.path, 1, 5) == '/css/' or
-        sub(ret.path, 1, 4) == '/js/' or
-        sub(ret.path, 1, 5) == '/img/' or
-        sub(ret.path, 1, 7) == '/fonts/'
-    then
-        staticCacheData[ret.path] = {
-            body = body,
-            headers = headers,
-        }
-    end
 
     ret.cb({
         status = statusCode,

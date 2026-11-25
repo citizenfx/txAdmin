@@ -248,7 +248,8 @@ export default function AdvancedPage() {
                     "border border-transparent",
                     isLoading && "opacity-100 animate-bounce",
                 )}
-                src="img/txSnaily2anim_320.png"
+                // FIXME:NEXT:UPDATE: needs the gen9 url too, see the NOTE:NUIFIX block in develop's DynamicAdvert.tsx
+                src={`${window.txConsts.isWebInterface ? '' : 'nui://monitor/web/public/'}img/txSnaily2anim_320.png`}
                 alt="Not A Meme"
             />
         </div>
