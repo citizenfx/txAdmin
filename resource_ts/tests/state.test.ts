@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { buildSync, type BuildOptions } from 'esbuild';
@@ -67,11 +68,14 @@ const runServer = (code: string, convars: Record<string, string>, natives?: Reco
             exports: module.exports,
             console: { log: (message: string) => logs.push(message) },
             process: { exit: (code: number) => { throw new ExitSignal(code); } },
+            require: createRequire(import.meta.url),
+            setInterval: () => { },
             ...(natives ?? {
                 ...convarNatives(convars),
                 GetGameName: () => 'fxserver',
                 GetCurrentResourceName: () => 'monitor',
                 onNet: () => { },
+                PrintStructuredTrace: () => { },
             }),
         });
     } catch (error) {

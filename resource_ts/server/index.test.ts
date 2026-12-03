@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { buildSync } from 'esbuild';
@@ -34,15 +35,21 @@ const bundle = buildSync({
 const runBundle = () => {
     const onNet = vi.fn();
     const log = vi.fn();
+    const trace = vi.fn();
+    const setInterval = vi.fn();
     runInNewContext(bundle, {
         GetConvar,
         GetConvarBool,
         GetGameName: () => 'fxserver',
         GetCurrentResourceName: () => 'monitor',
+        PrintStructuredTrace: trace,
         onNet,
+        require: createRequire(import.meta.url),
+        process: { memoryUsage: { rss: () => 0 } },
+        setInterval,
         console: { log, warn: vi.fn() },
     });
-    return { onNet, log };
+    return { onNet, log, trace, setInterval };
 };
 
 const entrypoint = readFileSync(new URL('../../entrypoint.js', import.meta.url), 'utf8');
@@ -62,11 +69,22 @@ const runEntrypoint = (nodeVersion: string) => {
 suite('Resource bootstrap', () => {
     it('is loaded by the entrypoint in server mode', () => {
         const load = runEntrypoint('22.12.0');
-        expect(load.mock.calls).toEqual([['./resource/server.js'], ['./resource/sv_reportHeap.js']]);
+        expect(load.mock.calls).toEqual([['./resource/server.js']]);
     });
 
     it('stops the entrypoint on Node.js older than 22', () => {
         expect(() => runEntrypoint('16.9.1')).toThrow('exit 999');
+    });
+
+    it('starts the memory reporter even with the menu disabled', () => {
+        convars['txAdmin-menuEnabled'] = 'false';
+        const { onNet, log, trace, setInterval } = runBundle();
+        expect(trace).toHaveBeenCalledOnce();
+        expect(JSON.parse(trace.mock.calls[0]![0]).type).toBe('txAdminLogNodeHeap');
+        expect(setInterval).toHaveBeenCalledOnce();
+        expect(setInterval).toHaveBeenCalledWith(expect.any(Function), 10_000);
+        expect(onNet).not.toHaveBeenCalled();
+        expect(log).not.toHaveBeenCalled();
     });
 
     it('registers WebPipe when enabled', () => {

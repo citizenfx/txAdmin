@@ -19,17 +19,23 @@ const serverState = require('./serverState') as typeof import('./serverState');
 const printError = (message: string) => console.log(`^5[txAdmin]^1 ${message}^0`);
 
 
-const loadServerModules = () => {
-    // console.log(JSON.stringify(serverState));
+const loadMenuModules = () => {
     if (!serverState.MENU_ENABLED) return;
+    require('./webpipe');
+};
 
+const loadServerModules = () => {
+    require('./reportMemory'); //could be loaded after checking convars, but we need the setInterval due to unref bug
+
+    // console.log(JSON.stringify(serverState));
     if (serverState.LUACOMHOST === 'invalid' || serverState.LUACOMTOKEN === 'invalid') {
         return printError('API Host or Pipe Token ConVars not found. Do not start this resource if not using txAdmin.');
     }
     if (serverState.LUACOMTOKEN === 'removed') {
         return printError(`Please do not restart the ${serverState.RESOURCE_NAME} resource.`);
     }
-    require('./webpipe');
+
+    loadMenuModules();
 };
 
 loadServerModules();
