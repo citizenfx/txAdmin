@@ -32,11 +32,12 @@ const bundle = buildSync({
     format: 'cjs',
 }).outputFiles[0]!.text;
 
+const nodeRequire = createRequire(import.meta.url);
 const runBundle = () => {
     const onNet = vi.fn();
     const log = vi.fn();
     const trace = vi.fn();
-    const setInterval = vi.fn();
+    const setNodeInterval = vi.fn();
     runInNewContext(bundle, {
         GetConvar,
         GetConvarBool,
@@ -44,12 +45,12 @@ const runBundle = () => {
         GetCurrentResourceName: () => 'monitor',
         PrintStructuredTrace: trace,
         onNet,
-        require: createRequire(import.meta.url),
+        //node:timers is stubbed so the memory reporter does not leave a real interval running
+        require: (id: string) => (id === 'node:timers' ? { setInterval: setNodeInterval } : nodeRequire(id)),
         process: { memoryUsage: { rss: () => 0 } },
-        setInterval,
         console: { log, warn: vi.fn() },
     });
-    return { onNet, log, trace, setInterval };
+    return { onNet, log, trace, setNodeInterval };
 };
 
 const entrypoint = readFileSync(new URL('../../entrypoint.js', import.meta.url), 'utf8');
@@ -78,11 +79,11 @@ suite('Resource bootstrap', () => {
 
     it('starts the memory reporter even with the menu disabled', () => {
         convars['txAdmin-menuEnabled'] = 'false';
-        const { onNet, log, trace, setInterval } = runBundle();
+        const { onNet, log, trace, setNodeInterval } = runBundle();
         expect(trace).toHaveBeenCalledOnce();
         expect(JSON.parse(trace.mock.calls[0]![0]).type).toBe('txAdminLogNodeHeap');
-        expect(setInterval).toHaveBeenCalledOnce();
-        expect(setInterval).toHaveBeenCalledWith(expect.any(Function), 10_000);
+        expect(setNodeInterval).toHaveBeenCalledOnce();
+        expect(setNodeInterval).toHaveBeenCalledWith(expect.any(Function), 10_000);
         expect(onNet).not.toHaveBeenCalled();
         expect(log).not.toHaveBeenCalled();
     });

@@ -5,6 +5,12 @@ const trace = vi.fn();
 const log = vi.fn();
 const lastReport = () => JSON.parse(trace.mock.lastCall![0]);
 
+//The reporter takes its interval from node:timers, which the fake timers do not replace,
+//so here it is routed to the global one, which they do.
+vi.mock('node:timers', () => ({
+    setInterval: (callback: () => void, ms: number) => setInterval(callback, ms),
+}));
+
 beforeEach(() => {
     vi.resetModules();
     vi.clearAllMocks();

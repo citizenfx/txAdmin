@@ -1,3 +1,4 @@
+import { setInterval as setNodeInterval } from 'node:timers';
 import { getHeapStatistics } from 'node:v8';
 
 /*
@@ -34,7 +35,10 @@ const sendReport = () => {
 };
 
 sendReport();
-//NOTE: on enhanced, the node event loop of a resource only runs while it has a ref'ed handle pending,
-// and this interval is the only one this resource always has. The webpipe's fetch depends on it to
-// clean up idle connections, so do not unref it, make it conditional or move it to another resource.
-setInterval(sendReport, REPORT_INTERVAL);
+//NOTE: this is the node:timers interval on purpose, do not replace it with the global setInterval.
+// On enhanced and on newer legacy builds, the node event loop of a resource only runs while it has a
+// ref'ed handle pending, and this interval is the only one this resource always has.
+// On legacy the global setInterval is fxserver's own tick timer, which is not a node handle.
+// The webpipe's fetch depends on that loop to clean up idle connections, so do not unref this interval,
+// make it conditional or move it to another resource.
+setNodeInterval(sendReport, REPORT_INTERVAL);
