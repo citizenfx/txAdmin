@@ -6,7 +6,7 @@ import pidUsageTree from '@lib/host/pidUsageTree.js';
 import { txEnv, txHostConfig } from '@core/globalData';
 import si from 'systeminformation';
 import consoleFactory from '@lib/console';
-import { getHeapStatistics } from 'node:v8';
+import getProcessMemory from '@lib/host/getProcessMemory';
 import bytes from 'bytes';
 import { msToShortishDuration } from './misc';
 import type { ProcessInfo } from '@shared/diagnosticsTypes';
@@ -177,7 +177,7 @@ export const getHostStaticData = (): HostStaticDataType => {
  */
 export const getRuntimeData = async () => {
     const stats = txCore.metrics.txRuntime; //shortcut
-    const memoryUsage = getHeapStatistics();
+    const memoryUsage = getProcessMemory();
 
     let hostApiTokenState = 'not configured';
     if (txHostConfig.hostApiToken === 'disabled') {
@@ -225,13 +225,11 @@ export const getRuntimeData = async () => {
             statusServer: txCore.logger.server.getUsageStats(),
         },
         memoryUsage: {
-            heap_used: bytes(memoryUsage.used_heap_size) ?? '--',
-            heap_limit: bytes(memoryUsage.heap_size_limit) ?? '--',
-            heap_pct: (memoryUsage.heap_size_limit > 0)
-                ? (memoryUsage.used_heap_size / memoryUsage.heap_size_limit * 100).toFixed(2)
-                : 0,
-            physical: bytes(memoryUsage.total_physical_size) ?? '--',
-            peak_malloced: bytes(memoryUsage.peak_malloced_memory) ?? '--',
+            heap_used: memoryUsage.heapUsed,
+            heap_limit: memoryUsage.heapLimit,
+            heap_pct: memoryUsage.heapPct.toFixed(2),
+            physical: memoryUsage.physical,
+            peak_malloced: memoryUsage.peakMalloced,
         },
     };
 }
