@@ -11,10 +11,7 @@ if not TX_MENU_ENABLED then return end
 
 RegisterNetEvent('txsv:req:tpToPlayer', function(tgtId)
   local src = source
-
-  if type(tgtId) ~= 'number' then
-    return
-  end
+  if not IsValidPlayerId(tgtId) then return end
 
   local allow = PlayerHasTxPermission(src, 'players.teleport')
   local data = { x = nil, y = nil, z = nil, target = tgtId }
@@ -47,9 +44,7 @@ end)
 
 RegisterNetEvent('txsv:req:bringPlayer', function(id)
   local src = source
-  if type(id) ~= 'number' then
-    return
-  end
+  if not IsValidPlayerId(id) then return end
   local allow = PlayerHasTxPermission(src, 'players.teleport')
   if allow then
     -- ensure the target player ped exists
