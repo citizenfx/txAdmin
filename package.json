@@ -56,5 +56,10 @@
     "typescript": "^5.6.3",
     "utility-types": "^3.11.0",
     "vitest": "^2.1.2"
+  },
+  "overrides": {
+    "engine.io": "~6.6.13",
+    "socket.io-adapter": "~2.5.9",
+    "socket.io-parser": "~4.2.7"
   }
 }
