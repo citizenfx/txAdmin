@@ -81,6 +81,7 @@ type TxDevEnvDisabledType = Overwrite<TxDevEnvType, {
     ENABLED: false;
     SRC_PATH: undefined;
     VITE_URL: undefined;
+    TXAPI_URL: undefined;
 }>;
 let _txDevEnv: TxDevEnvEnabledType | TxDevEnvDisabledType;
 const devVars = parseTxDevEnv();
@@ -95,6 +96,7 @@ if (devVars.ENABLED) {
         ...devVars,
         SRC_PATH: undefined,
         VITE_URL: undefined,
+        TXAPI_URL: undefined,
     } as TxDevEnvDisabledType;
 }
 
