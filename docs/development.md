@@ -19,6 +19,8 @@ Before starting, please make sure you are familiar with the basics of NodeJS & e
     - `routes`: All the web routes, contain all the logic referenced in the HTTP router.
     - `testing`: Contains top-level testing utilities.
 - `resource`: The in-game resource that runs under the `monitor` name. These files will be synchronized with the deploy path when running the `dev:main` npm script;
+- `resource_ts`: TypeScript code for the resource. `server/` is bundled into `resource/server.js` and `client/` into `resource/client.js`, while `shared/` has the code used by both. Each folder has its own `tsconfig.json`, so server-only or client-only natives can't be used on the wrong side;
+- `shared/neutral`: Code that any workspace can import as `txadmin-shared/neutral/*`, so it can't use node, the DOM, or natives;
 - `menu`: React source code for txAdmin's NUI Menu. It is transpiled & built using Vite;
 - `web`: Legacy SSR templates & static assets used for the txAdmin's web panel. It uses EJS as templating engine, and will soon be deprecated in favor of `panel`;
 - `panel`: The new UI built with React and Vite;
@@ -48,7 +50,7 @@ TXDEV_FXSERVER_PATH='E:/FiveM/10309/'
 ### Core/Panel/Resource
 This workflow is controlled by `scripts/build/*`, which is responsible for:
 - Watching and copying static files (resource, docs, license, entry file, etc) to the deploy path;
-- Watching and re-transpiling the core files, and then bundling and deploying it;
+- Watching and re-transpiling the core and `resource_ts` files, and then bundling and deploying them;
 - Run FXServer (in the same terminal), and restarting it when the core is modified (like `nodemon`, but fancy).
   
 In dev mode, core will redirect the panel `index.html` to use Vite, so you first need to start it, and only then start the builder:

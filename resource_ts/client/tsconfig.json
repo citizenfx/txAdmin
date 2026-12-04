@@ -1,0 +1,8 @@
+{
+  // Code that runs in the game client: no node
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["@citizenfx/client"]
+  },
+  "include": ["**/*.ts"]
+}

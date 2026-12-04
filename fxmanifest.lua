@@ -17,8 +17,8 @@ game 'common'
 -- NOTE: pretty sure this is already the default
 -- lua54 'yes'
 
--- NOTE: we don't mark as node22 only because we want a custom error message - checked in entrypoint.js
--- node_version '22'
+-- NOTE: required for builds that ship both node16 (default) and node22, the version is checked in entrypoint.js
+node_version '22'
 
 -- NOTE: All server_scripts will be executed both on monitor and server mode 
 -- NOTE: Due to global package constraints, js scripts will be loaded from entrypoint.js
@@ -28,7 +28,7 @@ shared_scripts {
 }
 
 server_scripts {
-    'entrypoint.js',
+    'entrypoint.js', --must run before sv_main.lua
     'resource/sv_main.lua', --must run first
     'resource/sv_admins.lua',
     'resource/sv_logger.lua',
@@ -36,7 +36,6 @@ server_scripts {
     'resource/sv_playerlist.lua',
     'resource/sv_ctx.lua',
     'resource/sv_initialData.lua',
-    'resource/menu/server/sv_webpipe.lua',
     'resource/menu/server/sv_functions.lua',
     'resource/menu/server/sv_main_page.lua',
     'resource/menu/server/sv_vehicle.lua',
@@ -48,6 +47,7 @@ server_scripts {
 }
 
 client_scripts {
+    -- 'resource/client.js', --not needed yet
     'resource/cl_main.lua',
     'resource/cl_logger.lua',
     'resource/cl_playerlist.lua',

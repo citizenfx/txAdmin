@@ -581,6 +581,9 @@ export default class FxMonitor {
             txCore.cacheStore.delete('fxsRuntime:projectName');
         }
         txCore.cacheStore.upsert('fxsRuntime:tags', infoJson.tags);
+
+        //FIXME: temporary, until txAdmin gets its txApi token from the portal API
+        txCore.metrics.txRuntime.tmpRegisterLicenseKeyToken(infoJson.licenseKeyToken);
     }
 
 

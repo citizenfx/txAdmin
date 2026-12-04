@@ -16,6 +16,9 @@ export type TxDevEnvType = {
     //required in core/getReactIndex.ts, panel/vite.config.ts
     VITE_URL: string,
 
+    //only used in dev mode, see core/lib/txApi.ts
+    TXAPI_URL?: string,
+
     //must be in .env
     //required in scripts/dev.ts and nui/vite.config.ts
     FXSERVER_PATH?: string,
@@ -44,6 +47,9 @@ const envConfigs = {
     FXSERVER_PATH: {},
     VITE_URL: {
         default: 'http://localhost:40122',
+    },
+    TXAPI_URL: {
+        parser: (val) => val.replace(/\/+$/, '') || undefined,
     },
 
     ENABLED: {

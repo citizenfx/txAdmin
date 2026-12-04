@@ -3,7 +3,7 @@
  * Gen8 will start it in monitor or server mode, while Gen9 will only start it in server mode.
  * Gen9 in monitor mode starts the core/index.js script directly.
  * 
- * This script selectively loads core or the sv_reportHeap.js script based on the mode.
+ * This script selectively loads core or the resource's server bundle based on the mode.
  * 
  * NOTE: Do not declare ANY variable at the top level of this file, even for gen9 fxs builds.
  * Due to fxs's node implementation, doing that will pollute the global scope, and the variable will
@@ -20,6 +20,13 @@ try {
     process.exit(999);
 }
 
+//Check Node.js version
+if (parseInt(process.versions.node) < 22) {
+    console.log(`txAdmin requires Node.js v22+, but this FXServer is running Node.js v${process.versions.node}.`);
+    console.log('Please update your FXServer artifact to a newer version.');
+    process.exit(999);
+}
+
 //Checking monitor mode and starting
 try {
     //Running inside of fxserver, check if monitor mode is enabled
@@ -28,7 +35,7 @@ try {
         require('./core/index.js');
     } else if (GetConvar('txAdminServerMode', 'false') === 'true') {
         // console.log('Server, might be gen8 or gen9');
-        require('./resource/sv_reportHeap.js');
+        require('./resource/server.js');
     } else {
         // console.log('Probably server mode, tx disabled');
     }

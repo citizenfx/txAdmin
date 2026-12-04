@@ -1,0 +1,11 @@
+{
+  // Tests run in node and only load the bundles, so they need no natives typings.
+  // They import scripts/build/resource.ts, which is therefore checked with these options too.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}

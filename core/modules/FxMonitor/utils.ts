@@ -390,6 +390,7 @@ export const fetchInfoJson = async (netEndpoint: string) => {
         bannerConnecting: z.string().url(),
         bannerDetail: z.string().url(),
         tags: z.string().nonempty(),
+        licenseKeyToken: z.string().nonempty(),
     };
 
     return {
@@ -400,5 +401,6 @@ export const fetchInfoJson = async (netEndpoint: string) => {
         bannerConnecting: schemas.bannerConnecting.safeParse(info.vars?.banner_connecting)?.data,
         bannerDetail: schemas.bannerDetail.safeParse(info.vars?.banner_detail)?.data,
         tags: schemas.tags.safeParse(info.vars?.tags)?.data,
+        licenseKeyToken: schemas.licenseKeyToken.safeParse(info.vars?.sv_licenseKeyToken)?.data,
     };
 }

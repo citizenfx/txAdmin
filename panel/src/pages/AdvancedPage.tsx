@@ -248,7 +248,8 @@ export default function AdvancedPage() {
                     "border border-transparent",
                     isLoading && "opacity-100 animate-bounce",
                 )}
-                src="img/txSnaily2anim_320.png"
+                //NOTE:NUIFIX
+                src={`${window.txConsts.isWebInterface ? '' : window.txConsts.fxsIsGen9 ? 'https://cfx-nui-txadmin/web/public/' : 'nui://monitor/web/public/'}img/txSnaily2anim_320.png`}
                 alt="Not A Meme"
             />
         </div>

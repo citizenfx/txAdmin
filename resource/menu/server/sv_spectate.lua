@@ -12,6 +12,7 @@ local function handleSpectatePlayer(targetId)
     return
   end
   targetId = tonumber(targetId)
+  if not IsValidPlayerId(targetId) then return end
 
   local allow = PlayerHasTxPermission(src, 'players.spectate')
 

@@ -31,13 +31,14 @@ end
 -- print("==========================")
 
 -- Setting game-specific global vars
+-- NOTE: same logic as resource_ts/server/serverState.ts and resource_ts/client/clientState.ts
 local envName = GetGameName()
 IS_REDM = false
 IS_FIVEM_GEN8 = false
 IS_FIVEM_GEN9 = false
 if envName == 'fxserver' then
   local gameConvar = GetConvar('gamename', 'gta5')
-  if gameConvar == 'redm' then
+  if gameConvar == 'rdr3' then
     GAME_NAME = 'redm'
   elseif gameConvar == 'gta5' then
     IS_FIVEM_GEN8 = true

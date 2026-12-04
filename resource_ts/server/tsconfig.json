@@ -1,0 +1,10 @@
+{
+  // Code that runs in the FXServer node runtime
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": ["node", "@citizenfx/server"]
+  },
+  "include": ["**/*.ts"]
+}

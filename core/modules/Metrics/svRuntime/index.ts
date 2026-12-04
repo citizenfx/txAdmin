@@ -22,7 +22,7 @@ const console = consoleFactory(modulename);
 const LOG_DATA_FILE_VERSION = 1;
 const LOG_DATA_FILE_NAME = 'stats_svRuntime.json';
 const RAW_PERF_FILE_NAME = 'perf.txt';
-const SERVER_MEM_REPORT_MAX_AGE = 35_000; //3 missed reports, see resource/sv_reportHeap.js
+const SERVER_MEM_REPORT_MAX_AGE = 35_000; //3 missed reports, see resource_ts/server/reportMemory.ts
 
 type ServerMemReport = {
     ts: number;

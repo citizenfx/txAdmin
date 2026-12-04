@@ -76,7 +76,7 @@ export const SvRtNodeMemorySchema = z.object({
     limit: zNumberNonNegative,
 });
 
-//Payload of the txAdminLogNodeHeap event sent by resource/sv_reportHeap.js
+//Payload of the txAdminLogNodeHeap event sent by resource_ts/server/reportMemory.ts
 //NOTE: rss is the whole FXServer process memory in MB, ts is the server's Date.now()
 export const SvRtServerMemReportSchema = SvRtNodeMemorySchema.extend({
     ts: zIntNonNegative.optional(),
