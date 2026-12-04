@@ -9,6 +9,7 @@ import fatalError from '@lib/fatalError';
 import { ensureProfileStructure, setupProfile } from './boot/setup';
 import setupProcessHandlers from './boot/setupProcessHandlers';
 import bootTxAdmin from './txAdmin';
+import getProcessMemory from '@lib/host/getProcessMemory';
 const console = consoleFactory();
 
 
@@ -72,10 +73,15 @@ setTimeout(() => {
     setInterval(() => {
         const now = Date.now();
         if (now - hdTimer > loopElapsedLimit) {
-            console.majorMultilineError([
+            const lines = [
                 'Major VPS freeze/lag detected!',
                 'THIS IS NOT AN ERROR CAUSED BY TXADMIN!',
-            ]);
+            ];
+            const mem = getProcessMemory();
+            if (mem.heapPct > 50) {
+                lines.push(`txAdmin heap: ${Math.round(mem.heapPct)}% (${mem.heapUsed}/${mem.heapLimit}), process RSS: ${mem.rss}`);
+            }
+            console.majorMultilineError(lines);
         }
         hdTimer = now;
     }, loopInterval);

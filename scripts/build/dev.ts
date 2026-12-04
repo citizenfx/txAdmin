@@ -11,6 +11,7 @@ import {
 import config from './config';
 import { parseTxDevEnv } from '../../shared/txDevEnv';
 import { TxAdminRunner } from './TxAdminRunner';
+import { getResourceBuildOptions } from './resource';
 process.loadEnvFile();
 
 //Reset terminal
@@ -82,7 +83,7 @@ const buildOptions: BuildOptions = {
     sourcemap: 'linked',
     outfile: path.join(fxsPaths.monitor, 'core', 'index.js'),
     platform: 'node',
-    target: 'node16',
+    target: 'node22',
     format: 'cjs', //typescript builds to esm and esbuild converts it to cjs
     charset: 'utf8',
     define: { TX_PRERELEASE_EXPIRATION: preReleaseExpiration },
@@ -105,7 +106,38 @@ const plugins: BuildOptions['plugins'] = [{
     },
 }];
 
+//The resource only applies on server restart, so it doesn't restart txAdmin
+//Watches one resource bundle, and resolves when it builds without errors for the first time
+const watchResourceBundle = async (options: BuildOptions) => {
+    const bundleName = Object.keys(options.entryPoints ?? {})[0];
+    let wasBuilt = false;
+    let resolveFirstBuild = () => { };
+    const firstBuild = new Promise<void>((resolve) => { resolveFirstBuild = resolve; });
+    const ctx = await esbuild.context({
+        ...options,
+        plugins: [{
+            name: 'resourceNotifier',
+            setup(build) {
+                build.onEnd(({ errors }) => {
+                    if (errors.length) {
+                        console.log(`[BUILDER] Resource build of ${bundleName} failed with errors.`);
+                        if (!wasBuilt) console.log('[BUILDER] txAdmin will only start after it builds.');
+                    } else if (wasBuilt) {
+                        console.log(`[BUILDER] Resource ${bundleName} rebuilt, restart the server to apply it.`);
+                    } else {
+                        wasBuilt = true;
+                        resolveFirstBuild();
+                    }
+                });
+            },
+        }],
+    });
+    await ctx.watch();
+    await firstBuild;
+};
+
 try {
+    await Promise.all(getResourceBuildOptions(fxsPaths.monitor).map(watchResourceBundle));
     const esbuildCtx = await esbuild.context({ ...buildOptions, plugins });
     await esbuildCtx.watch();
 } catch (error) {

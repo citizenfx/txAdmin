@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import boxen, { type Options as BoxenOptions } from 'boxen';
 import chalk from 'chalk';
 import open from 'open';
@@ -13,29 +14,56 @@ import { chalkInversePad } from '@lib/misc';
 const console = consoleFactory();
 
 
+//MARK: Async Functions
+type IpApi = [url: string, extract: (body: string) => unknown];
 export const getPublicIp = async () => {
+    const json = (key: string) => (body: string) => JSON.parse(body)[key];
+    const text = (body: string) => body.trim();
     const zIpValidator = z.string().ip();
+    const abortCtrl = new AbortController();
     const reqOptions = {
         timeout: { request: 2000 },
-    };
-    const httpGetter = async (url: string, jsonPath: string) => {
-        const res = await got(url, reqOptions).json();
-        return zIpValidator.parse((res as any)[jsonPath]);
+        retry: { limit: 0 }, //one dead provider must not hold the boot for multiple attempts
+        signal: abortCtrl.signal,
     };
 
-    const allApis = shuffle([
-        ['https://api.ipify.org?format=json', 'ip'],
-        ['https://api.myip.com', 'ip'],
-        ['https://ipv4.jsonip.com/', 'ip'],
-        ['https://api.my-ip.io/v2/ip.json', 'ip'],
-        ['https://www.l2.io/ip.json', 'ip'],
+    //Stagger lookups to avoid a slow/dead provider delaying boot too much
+    const staggerMs = 500;
+    const lookup = async ([url, extract]: IpApi, index: number) => {
+        await sleep(index * staggerMs, undefined, { signal: abortCtrl.signal });
+        const body = await got(url, reqOptions).text();
+        return zIpValidator.parse(extract(body));
+    };
+
+    //Tiered by maintainer org, speed, licensing, and github code mentions
+    //Measured & updated in december 2026
+    const allApis = shuffle<IpApi>([
+        //Tier 1 - primary
+        ['https://api.ipify.org?format=json', json('ip')],
+        ['https://ipv4.jsonip.com/', json('ip')],
+        ['https://ipv4.icanhazip.com', text],
+        ['https://whatismyip.akamai.com', text],
+        ['https://api.country.is/', json('ip')],
+
+        //Tier 2 - spare
+        // ['https://ipv4.geojs.io/v1/ip.json', json('ip')],
+        // ['https://free.freeipapi.com/api/v1/json/', json('ipAddress')],
+        // ['https://checkip.amazonaws.com', text],
+        // ['https://ip4only.me/api/', (body: string) => body.split(',')[1]], //csv
+
+        //Tier 3 - backup
+        // ['https://l2.io/ip.json', json('ip')], //~600ms
+        // ['https://4.ident.me/json', json('ip')], //~1200ms
+        // ['https://api.myip.com', json('ip')], //down
     ]);
-    for await (const [url, jsonPath] of allApis) {
-        try {
-            return await httpGetter(url, jsonPath);
-        } catch (error) { }
+
+    try {
+        return await Promise.any(allApis.map(lookup));
+    } catch (error) {
+        return false;
+    } finally {
+        abortCtrl.abort();
     }
-    return false;
 };
 
 const getOSMessage = async () => {
@@ -125,6 +153,7 @@ const awaitDatabase = new Promise((resolve, reject) => {
 });
 
 
+//MARK: Watcher
 export const startReadyWatcher = async (cb: () => void) => {
     const [publicIpResp, msgRes, adminPinRes] = await Promise.allSettled([
         getPublicIp(),

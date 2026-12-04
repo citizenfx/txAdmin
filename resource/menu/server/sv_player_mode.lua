@@ -8,7 +8,7 @@ local IS_PTFX_ENABLED = GetConvarBool('txAdmin-playerModePtfx', true)
 RegisterNetEvent('txsv:req:changePlayerMode', function(mode, nearbyPlayers)
   local src = source
   if mode ~= 'godmode' and mode ~= 'noclip' and mode ~= 'superjump' and mode ~= 'none' then
-    debugPrint("Invalid player mode requested by " .. GetPlayerName(src) .. " (mode: " .. (mode or 'nil'))
+    debugPrint("Invalid player mode requested by " .. GetPlayerName(src) .. " (mode: " .. tostring(mode) .. ")")
     return
   end
 
@@ -17,9 +17,11 @@ RegisterNetEvent('txsv:req:changePlayerMode', function(mode, nearbyPlayers)
   if allow then
     TriggerClientEvent('txcl:setPlayerMode', src, mode, IS_PTFX_ENABLED)
 
-    if IS_PTFX_ENABLED then
+    if IS_PTFX_ENABLED and type(nearbyPlayers) == 'table' then
       for _, v in ipairs(nearbyPlayers) do
-        TriggerClientEvent('txcl:showPtfx', v, src)
+        if IsValidPlayerId(v) then
+          TriggerClientEvent('txcl:showPtfx', v, src)
+        end
       end
     end
   end

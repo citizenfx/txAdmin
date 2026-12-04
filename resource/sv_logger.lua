@@ -11,6 +11,7 @@ local sub = string.sub
 local ostime = os.time
 local tonumber = tonumber
 local loggerBuffer = {}
+local resourceName = GetCurrentResourceName()
 
 
 --- function logger
@@ -113,6 +114,7 @@ local function getLogPlayerName(src)
 end
 
 AddEventHandler('txsv:logger:menuEvent', function(source, action, allowed, data)
+    if GetInvokingResource() ~= resourceName then return end
     if not allowed then return end
     local message
 
@@ -246,4 +248,7 @@ local function logChatMessage(src, author, text)
     logger(src, 'ChatMessage', logData)
 end
 RegisterNetEvent('chatMessage', logChatMessage)
-AddEventHandler('txsv:logger:addChatMessage', logChatMessage)
+AddEventHandler('txsv:logger:addChatMessage', function(src, author, text)
+    if GetInvokingResource() ~= resourceName then return end
+    logChatMessage(src, author, text)
+end)

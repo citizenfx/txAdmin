@@ -3,7 +3,7 @@ import { txEnv } from '@core/globalData';
 import consoleFactory from '@lib/console';
 import { UpdateDataType } from '@shared/otherTypes';
 import { UpdateAvailableEventType } from '@shared/socketioTypes';
-import { queryChangelogApi } from './queryChangelogApi';
+import { queryTxApi } from './queryTxApi';
 import { getUpdateRolloutDelay } from './updateRollout';
 const console = consoleFactory(modulename);
 
@@ -57,12 +57,12 @@ export default class UpdateChecker {
     constructor() {
         //Check for updates ASAP
         setImmediate(() => {
-            this.checkChangelog();
+            this.checkForUpdates();
         });
 
         //Check again every 15 mins
         setInterval(() => {
-            this.checkChangelog();
+            this.checkForUpdates();
         }, 15 * 60_000);
     }
 
@@ -70,8 +70,8 @@ export default class UpdateChecker {
     /**
      * Check for txAdmin and FXServer updates
      */
-    async checkChangelog() {
-        const updates = await queryChangelogApi();
+    async checkForUpdates() {
+        const updates = await queryTxApi();
         if (!updates) return;
 
         //If fxserver, don't print anything, just update the data
@@ -99,8 +99,8 @@ export default class UpdateChecker {
                 txCore.cacheStore.set(DELAY_CACHE_KEY, createCacheString(delayData));
             }
 
-            //Get the delay
-            const notifDelayDays = getUpdateRolloutDelay(
+            //Get the delay, critical updates are notified right away
+            const notifDelayDays = updates.txa.isCritical ? 0 : getUpdateRolloutDelay(
                 updates.txa.semverDiff,
                 txEnv.txaVersion.includes('-'),
                 delayData.diceRoll

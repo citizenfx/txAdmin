@@ -1,0 +1,18 @@
+{
+  "name": "txadmin-resource",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "cd ../ && tsx -e \"import('./scripts/build/resource.ts').then((m) => m.buildResource('./dist/'))\"",
+    "test": "vitest",
+    "typecheck": "tsc -p shared && tsc -p server && tsc -p client && tsc -p tests",
+    "license:report": "license-report > ../.reports/license/resource.html"
+  },
+  "devDependencies": {
+    "@citizenfx/client": "2.0.38781-1",
+    "@citizenfx/server": "2.0.37872-1",
+    "@types/node": "^22.7.5"
+  }
+}

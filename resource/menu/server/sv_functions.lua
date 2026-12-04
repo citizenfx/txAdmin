@@ -18,7 +18,16 @@ function PlayerHasTxPermission(source, reqPerm)
       end
     end
   end
-  debugPrint(string.format("permission check (src=^3%d^0, perm=^4%s^0, result=%s^0)",
+  debugPrint(string.format("permission check (src=^3%s^0, perm=^4%s^0, result=%s^0)",
       source, reqPerm, (allow and '^2true' or '^1false')))
   return allow
+end
+
+--- Determine if an id belongs to a connected player
+---@param id any
+---@return boolean
+function IsValidPlayerId(id)
+  if type(id) ~= 'number' then return false end
+  id = math.tointeger(id)
+  return id ~= nil and id > 0 and id < 65535 and not not DoesPlayerExist(id)
 end

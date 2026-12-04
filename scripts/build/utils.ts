@@ -131,14 +131,23 @@ const setupDistFxmanifest = (targetPath: string, txVersion: string) => {
  * Sync the files from local path to target path.
  * This function tried to remove the files before copying new ones,
  * therefore, first make sure the path is correct.
- * NOTE: each change, it resets the entire target path.
+ * NOTE: each change, it resets the entire target path, except resource/ (has the esbuild bundle).
  */
 export const copyStaticFiles = (targetPath: string, txVersion: string, eventName: string) => {
     console.log(`[COPIER][${eventName}] Syncing ${targetPath}.`);
     for (const srcPath of config.copy) {
         const destPath = path.join(targetPath, srcPath);
-        fs.rmSync(destPath, { recursive: true, force: true });
-        fs.cpSync(srcPath, destPath, { recursive: true });
+        if (srcPath === 'resource/') {
+            const generatedFiles = new Set(['server.js', 'server.js.map', 'client.js']);
+            fs.mkdirSync(destPath, { recursive: true });
+            fs.cpSync(srcPath, destPath, {
+                recursive: true,
+                filter: (source) => !generatedFiles.has(path.relative(srcPath, source)),
+            });
+        } else {
+            fs.rmSync(destPath, { recursive: true, force: true });
+            fs.cpSync(srcPath, destPath, { recursive: true });
+        }
     }
     setupDistFxmanifest(targetPath, txVersion);
 };
