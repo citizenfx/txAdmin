@@ -49,7 +49,7 @@ const checkHttpLoad = () => {
                 `Node.js's V8 engine heap is almost full: ${heapPct.toFixed(2)}% (${heapUsed}/${heapLimit})`,
                 `All HTTP requests will be blocked for the next ${REQ_BLOCKER_DURATION} seconds to prevent a crash.`,
                 'Make sure you have a proper firewall setup and/or a reverse proxy with rate limiting.',
-                'You can join https://discord.gg/txAdmin for support.'
+                'You can join https://txadmin.gg/discord for support.'
             ]);
             //Resetting counter
             reqCounter = 0;
