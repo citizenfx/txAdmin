@@ -397,3 +397,50 @@ suite('transformer: header integrity', () => {
         }
     });
 });
+
+//MARK: web console colors
+//The web console renders the ANSI codes itself, so they must be present even when the host
+//process has no TTY (e.g. FXServer started by a systemd unit, where chalk is disabled).
+suite('transformer: web colors without a tty', () => {
+    const importWithoutColorSupport = async () => {
+        const chalk = (await import('chalk')).default;
+        const previousLevel = chalk.level;
+        const previousForceColor = process.env.FORCE_COLOR;
+        chalk.level = 0;
+        process.env.FORCE_COLOR = '0';
+        vi.resetModules();
+        const { default: Transformer } = await import('./ConsoleTransformer');
+        const restore = () => {
+            chalk.level = previousLevel;
+            if (previousForceColor === undefined) {
+                delete process.env.FORCE_COLOR;
+            } else {
+                process.env.FORCE_COLOR = previousForceColor;
+            }
+            vi.resetModules();
+        };
+        return { Transformer, restore };
+    };
+
+    it('keeps the admin command background marker', async () => {
+        const { Transformer, restore } = await importWithoutColorSupport();
+        try {
+            const result = new Transformer().process(ConsoleLineEnum.MarkerAdminCmd, 'say hello\n', 'admin');
+            expect(result.webBuffer).toContain('\x1b[48;5;180m');
+            expect(result.webBuffer).toContain('say hello');
+            expect(result.stdoutBuffer).toEqual('');
+        } finally {
+            restore();
+        }
+    });
+
+    it('keeps the stderr colors', async () => {
+        const { Transformer, restore } = await importWithoutColorSupport();
+        try {
+            const result = new Transformer().process(ConsoleLineEnum.StdErr, 'boom\n');
+            expect(result.webBuffer).toContain('\x1b[91m');
+        } finally {
+            restore();
+        }
+    });
+});

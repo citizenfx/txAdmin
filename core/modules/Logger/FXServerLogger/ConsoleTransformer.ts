@@ -9,7 +9,7 @@ import {
     TxLineKind,
     type TxLineKindChar,
 } from '@shared/consoleFrames';
-import chalk, { ChalkInstance } from 'chalk';
+import chalk, { Chalk, ChalkInstance } from 'chalk';
 
 
 //Types
@@ -33,10 +33,15 @@ type StyleChannelConfig = {
 
 
 //Precalculating some styles
+//The web console renders these ANSI codes itself (see panel/src/pages/LiveConsole), so the
+//styles it receives must not depend on whether the host process has a TTY. When FXServer is
+//started by a service manager (systemd, etc) chalk disables colors and the Live Console would
+//lose the command highlighting.
+const webChalk = new Chalk({ level: 3 });
 const chalkToStr = (color: ChalkInstance) => color('\x00').split('\x00')[0];
-const precalcMarkerAdminCmd = chalkToStr(chalk.bgAnsi256(180).black);
-const precalcMarkerSystemCmd = chalkToStr(chalk.bgAnsi256(237).ansi256(252));
-const precalcMarkerInfo = chalkToStr(chalk.bgBlueBright.black);
+const precalcMarkerAdminCmd = chalkToStr(webChalk.bgAnsi256(180).black);
+const precalcMarkerSystemCmd = chalkToStr(webChalk.bgAnsi256(237).ansi256(252));
+const precalcMarkerInfo = chalkToStr(webChalk.bgBlueBright.black);
 const ANSI_RESET = '\x1B[0m';
 const ANSI_ERASE_LINE = '\x1b[K';
 
@@ -44,8 +49,8 @@ const STYLES = {
     [ConsoleLineEnum.StdOut]: null, //no styling, web gets a header only
     [ConsoleLineEnum.StdErr]: {
         web: {
-            prefix: chalk.bgRedBright.bold.black,
-            line: chalk.bold.redBright,
+            prefix: webChalk.bgRedBright.bold.black,
+            line: webChalk.bold.redBright,
         },
         stdout: {
             prefix: chalk.bgRedBright.bold.black,
@@ -54,21 +59,21 @@ const STYLES = {
     },
     [ConsoleLineEnum.MarkerAdminCmd]: {
         web: {
-            prefix: chalk.bold,
+            prefix: webChalk.bold,
             line: x => `${precalcMarkerAdminCmd}${x}${ANSI_ERASE_LINE}${ANSI_RESET}`,
         },
         stdout: false,
     },
     [ConsoleLineEnum.MarkerSystemCmd]: {
         web: {
-            prefix: chalk.bold,
+            prefix: webChalk.bold,
             line: x => `${precalcMarkerSystemCmd}${x}${ANSI_ERASE_LINE}${ANSI_RESET}`,
         },
         stdout: false,
     },
     [ConsoleLineEnum.MarkerInfo]: {
         web: {
-            prefix: chalk.bold,
+            prefix: webChalk.bold,
             line: x => `${precalcMarkerInfo}${x}${ANSI_ERASE_LINE}${ANSI_RESET}`,
         },
         stdout: {
