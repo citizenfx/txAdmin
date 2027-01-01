@@ -98,7 +98,7 @@ export default class WebSocket {
     async reCheckAdminAuths() {
         const sockets = await this.#io.fetchSockets();
         console.verbose.warn(`SocketIO`, `AdminStore changed, refreshing auth for ${sockets.length} sockets.`);
-        for (const socket of sockets) {
+        sockets.forEach(socket => {
             //@ts-ignore
             const reqIp = getIP(socket);
             const authResult = checkRequestAuth(
@@ -125,7 +125,7 @@ export default class WebSocket {
                     socket.leave(roomName);
                 }
             }
-        }
+        });
     }
 
 
